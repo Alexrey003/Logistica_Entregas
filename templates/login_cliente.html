@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <input id="nombre" placeholder="Nombre completo">
+    <input id="documento" placeholder="Número de documento">
+
+    <button onclick="loginCliente()">Ingresar</button>
+</body>
+<script>
+function loginCliente() {
+    const nombre = document.getElementById("nombre").value;
+    const documento = document.getElementById("documento").value;
+
+    fetch("http://localhost:5000/login_cliente", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ nombre, documento })
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log("LOGIN RESPONSE:", data); // 🔥 DEBUG
+
+        if (data.cliente) {
+            localStorage.setItem("cliente", JSON.stringify(data.cliente));
+            window.location.href = "/dashboard_cliente";
+        } else {
+            alert(data.error);
+        }
+    });
+}
+</script>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h2>Bienvenido Cliente</h2>
+
+    <h3>Crear Pedido</h3>
+
+    <input id="direccion" placeholder="Dirección">
+    <input id="total" type="number" placeholder="Total">
+    <input id="metodo" placeholder="Método de pago">
+
+    <button onclick="crearPedido()">Crear Pedido</button>
+
+    <h3>Mis Pedidos</h3>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Dirección</th>
+                <th>Estado</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody id="tablaPedidos"></tbody>
+    </table>
+</body>
+
+<script>
+const cliente = JSON.parse(localStorage.getItem("cliente"));
+
+if (!cliente) {
+    window.location.href = "/";
+}
+
+console.log("CLIENTE", cliente)
+
+console.log(Object.keys(cliente));
+
+function crearPedido() {
+    fetch("http://localhost:5000/proceso-completo", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            cliente_id: cliente.ClienteID,
+            direccion: document.getElementById("direccion").value,
+            total: document.getElementById("total").value,
+            metodo_pago: document.getElementById("metodo").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.mensaje || data.error);
+        cargarPedidos();
+    });
+}
+
+console.log("CLIENTE STORAGE:", localStorage.getItem("cliente"));
+
+console.log("CLIENTE PARSEADO:", cliente);
+
+function cargarPedidos() {
+    fetch(`http://localhost:5000/pedidos/cliente/${cliente.ClienteID}`)
+    .then(res => res.json())
+    .then(data => {
+        let tabla = document.getElementById("tablaPedidos");
+        tabla.innerHTML = "";
+
+        data.forEach(p => {
+            tabla.innerHTML += `
+                <tr>
+                    <td>${p.PedidoID}</td>
+                    <td>${p.Direccion_Entrega}</td>
+                    <td>${p.Estado}</td>
+                    <td>${p.Total}</td>
+                </tr>
+            `;
+        });
+    });
+}
+
+cargarPedidos();
+</script>
+
+</html>

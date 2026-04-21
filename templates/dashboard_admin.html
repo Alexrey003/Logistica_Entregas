@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-white">
+
+<div class="container mt-5">
+    <h2>Bienvenido</h2>
+    <h4 id="nombre_usuario"></h4>
+
+    <button onclick="logout()" class="btn btn-danger mt-3">Cerrar sesión</button>
+</div>
+
+<h3 class="mt-5">Crear Pedido</h3>
+
+<input type="text" id="direccion" class="form-control mb-2" placeholder="Dirección">
+<input type="number" id="total" class="form-control mb-2" placeholder="Total">
+<input type="text" id="metodo" class="form-control mb-2" placeholder="Método de pago">
+
+<button onclick="crearPedido()" class="btn btn-success">Crear Pedido</button>
+
+<h3 class="mt-5">Registrar Repartidor</h3>
+
+<input id="nombre" class="form-control mb-2" placeholder="Nombre">
+<input id="licencia" class="form-control mb-2" placeholder="Licencia">
+<input id="telefono" class="form-control mb-2" placeholder="Teléfono">
+<input id="usuario_r" class="form-control mb-2" placeholder="Usuario">
+<input id="contrasena" type="password" class="form-control mb-2" placeholder="Contraseña">
+
+<select id="rol" class="form-control mb-2">
+    <option value="REPARTIDOR">Repartidor</option>
+    <option value="ADMIN">Admin</option>
+</select>
+
+<button onclick="crearRepartidor()" class="btn btn-warning">Crear</button>
+
+<h3 class="mt-5">Pedidos</h3>
+<table class="table table-dark table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Dirección</th>
+            <th>Estado</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody id="tablaPedidos"></tbody>
+</table>
+
+<script>
+const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+if (!usuario) {
+    window.location.href = "/";
+} else {
+    document.getElementById("nombre").innerText = usuario.Nombre_Completo;
+}
+
+function logout() {
+    localStorage.removeItem("usuario");
+    window.location.href = "/";
+}
+function cargarPedidos() {
+    fetch("http://localhost:5000/pedidos")
+    .then(res => res.json())
+    .then(data => {
+        let tabla = document.getElementById("tablaPedidos");
+        tabla.innerHTML = "";
+
+        data.forEach(p => {
+            tabla.innerHTML += `
+                <tr>
+                    <td>${p.PedidoID}</td>
+                    <td>${p.Cliente}</td>
+                    <td>${p.Direccion_Entrega}</td>
+                    <td>${p.Estado}</td>
+                    <td>${p.Total}</td>
+                </tr>
+            `;
+        });
+    });
+}
+
+cargarPedidos();
+
+function crearPedido() {
+    const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+    fetch("http://localhost:5000/proceso-completo", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            cliente_id: 1, // luego lo haces dinámico
+            direccion: document.getElementById("direccion").value,
+            total: document.getElementById("total").value,
+            metodo_pago: document.getElementById("metodo").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.mensaje || data.error);
+    });
+}
+
+function crearRepartidor() {
+    const nombre = document.getElementById("nombre").value;
+    const licencia = document.getElementById("licencia").value;
+    const telefono = document.getElementById("telefono").value;
+    const usuario = document.getElementById("usuario_r").value;
+    const contrasena = document.getElementById("contrasena").value;
+    const rol = document.getElementById("rol").value;
+
+    console.log("DATA FRONT:", {
+        nombre, telefono, usuario, contrasena, rol
+    });
+
+    fetch("http://localhost:5000/repartidores", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            nombre: nombre,
+            licencia: licencia,
+            telefono: telefono,
+            usuario: usuario,
+            contrasena: contrasena,
+            rol: rol
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.mensaje || data.error);
+    });
+}
+</script>
+
+</body>
+</html>

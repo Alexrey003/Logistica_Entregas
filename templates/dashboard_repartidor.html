@@ -1,0 +1,107 @@
+<!--Errores:
+Al momento de cambiar de estado del pedido tipo si esta en Entregado y se cambia a pendiente, en el frontend cambia de nuevo a Entregado
+Pero en en Back y la BD si se aplica el cambio
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h3>Mis Pedidos</h3>
+
+    <table class="table table-dark">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Dirección</th>
+                <th>Estado</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody id="tablaPedidos"></tbody>
+    </table>
+</body>
+
+<script>
+const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+if (!usuario) {
+    window.location.href = "/";
+}
+
+function cargarPedidos() {
+    fetch(`http://localhost:5000/pedidos/repartidor/${usuario.RepartidorID}`)
+    .then(res => res.json())
+    .then(data => {
+        let tabla = document.getElementById("tablaPedidos");
+        tabla.innerHTML = "";
+        setTimeout(() => {
+            const select = document.getElementById(`estado-${p.EntregaID}`);
+            if (select) {
+                select.value = estado;
+            }
+        }, 0)
+
+        data.forEach(p => {
+            const estado = p.Estado?.trim().toLowerCase();
+            tabla.innerHTML += `
+                <tr>
+                    <td>${p.PedidoID}</td>
+                    <td>${p.Cliente}</td>
+                    <td>${p.Direccion_Entrega}</td>
+                    <td>
+                        <select id="estado-${p.EntregaID}" onchange="cambiarEstado(${p.EntregaID},
+                        this.value)" class="form-control">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="En camino">En camino</option>
+                            <option value="Entregado">Entregado</option>
+                        </select>
+                    </td>
+                    <td>${p.Total}</td>
+                </tr>
+            `;
+        });
+    });
+}
+
+cargarPedidos()
+
+function entregar(entregaID) {
+    fetch(`http://localhost:5000/entregas/entregar/${entregaID}`, {
+        method: "PUT"
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.mensaje || data.error);
+        cargarPedidos();
+    });
+}
+
+function cambiarEstado(entregaID, estado) {
+    console.log("ENVIANDO:", entregaID, estado); 
+
+    fetch("http://localhost:5000/entregas/estado", {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            entrega_id: entregaID,
+            estado: estado
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log("RESPUESTA:", data); 
+        alert(data.mensaje || data.error);
+        cargarPedidos();
+    });
+}
+</script>
+
+</html>
